@@ -35,6 +35,7 @@ env/
 # Non-runtime repo files
 .github/
 .railway/
+Makefile
 TODOs/
 tests/
 node_modules/
