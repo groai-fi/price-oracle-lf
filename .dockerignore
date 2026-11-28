@@ -26,3 +26,5 @@ env/
 
 # Other
 TODOs/
+.railway/
+node_modules/

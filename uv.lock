@@ -623,7 +623,7 @@ wheels = [
 
 [[package]]
 name = "groai-fi-datastore-shared"
-version = "0.2.4"
+version = "0.3.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "boto3" },
@@ -638,9 +638,9 @@ dependencies = [
     { name = "pytz" },
     { name = "s3fs" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a0/a0/744c1c9d27dc44b446d898fa032a45583cf9f712794c91ff3c99d78a7486/groai_fi_datastore_shared-0.2.4.tar.gz", hash = "sha256:d8fb36e93411e0b2618d26d02827924bb39dfcfbe363ee7687391dcbfc65b10b", size = 85342, upload-time = "2026-04-14T11:58:55.411Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f2/7b/6d2eb571e82538eece152da2f6ddfba8b9f8a40443be4b4d04f3fa0808e2/groai_fi_datastore_shared-0.3.1.tar.gz", hash = "sha256:2274a54aaf0761abf75ba73ebd3720c624332c5d4709cc95ed08cebe3a46fa76", size = 111278, upload-time = "2026-11-28T15:23:21.696Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a5/ed/32bac6591ef53243342c7e95cf46817b2c1d8fd8b973bee8720df82022ab/groai_fi_datastore_shared-0.2.4-py3-none-any.whl", hash = "sha256:9b10cb7e2e1ee88382df6e9982fa9c763827f56a3c7b8428620efb6d0b0faa80", size = 105545, upload-time = "2026-04-14T11:58:53.882Z" },
+    { url = "https://files.pythonhosted.org/packages/75/dc/f4df4b36c7cce5483cf38704786086f565783a358aa3e4333b699a53aaa7/groai_fi_datastore_shared-0.3.1-py3-none-any.whl", hash = "sha256:c59d6ee4dc21480397894f7320799797a9a98ac7e681baab91e616aac24fd325", size = 137510, upload-time = "2026-11-28T15:23:20.719Z" },
 ]
 
 [[package]]
@@ -989,7 +989,7 @@ wheels = [
 
 [[package]]
 name = "price-oracle-lf"
-version = "0.1.6"
+version = "0.1.7"
 source = { virtual = "." }
 dependencies = [
     { name = "groai-fi-datastore-shared" },
@@ -1004,7 +1004,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "groai-fi-datastore-shared", specifier = ">=0.2.4" },
+    { name = "groai-fi-datastore-shared", specifier = ">=0.3.1" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=4.0" },
     { name = "python-dotenv", specifier = ">=1.0.0" },

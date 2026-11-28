@@ -1,0 +1,37 @@
+# Monthly Railway fresh rebuild for Price-Orace-LF-Cron
+#
+# Prevents Railway's ~180-day container image registry/cache expiry from breaking
+# scheduled cron redeploys.
+#
+# One-time setup required in GitHub repository settings (Settings → Secrets → Actions):
+#   Add `RAILWAY_TOKEN` (a Railway project or workspace token with deploy access
+#   to project `Datastore.Shared`, environment `production`).
+name: Monthly Railway Rebuild
+
+on:
+  schedule:
+    # 02:00 UTC on the 1st of every month (avoids 00:00/08:00/16:00 UTC cron ticks)
+    - cron: "0 2 1 * *"
+  workflow_dispatch:
+
+jobs:
+  rebuild:
+    name: Fresh build & deploy to Railway
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Railway CLI
+        run: npm install -g @railway/cli
+
+      - name: Trigger fresh image build on Railway
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          if [ -z "$RAILWAY_TOKEN" ]; then
+            echo "Error: RAILWAY_TOKEN secret is not configured in GitHub repository secrets."
+            exit 1
+          fi
+          railway up --service Price-Orace-LF-Cron --environment production --detach

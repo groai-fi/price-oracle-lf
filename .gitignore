@@ -26,3 +26,4 @@ htmlcov/
 
 # Project specifics
 .env.railway.production
+node_modules/

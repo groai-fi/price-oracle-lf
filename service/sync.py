@@ -41,6 +41,21 @@ PRICE_ROOT = "prices_v3.parquet"
 # Part count threshold above which a merge is triggered
 MERGE_THRESHOLD = 50
 
+_BUCKET_TO_S3_ENV = (
+    ("BUCKET_ENDPOINT", "S3_ENDPOINT_URL"),
+    ("BUCKET_NAME", "S3_BUCKET_NAME"),
+    ("BUCKET_ACCESS_KEY_ID", "S3_ACCESS_KEY_ID"),
+    ("BUCKET_SECRET_ACCESS_KEY", "S3_SECRET_ACCESS_KEY"),
+)
+
+
+def _sync_s3_env_from_bucket_vars() -> None:
+    """Propagate Railway BUCKET_* env vars to S3_* vars expected by datastore-shared."""
+    for bucket_var, s3_var in _BUCKET_TO_S3_ENV:
+        val = os.environ.get(bucket_var)
+        if val:
+            os.environ[s3_var] = val
+
 
 def run_sync(assets_path: str = "assets.json") -> Dict[str, int]:
     """
@@ -49,7 +64,8 @@ def run_sync(assets_path: str = "assets.json") -> Dict[str, int]:
     Returns:
         dict with keys: "success", "failed", "new_rows"
     """
-    bucket = os.environ["BUCKET_NAME"]
+    _sync_s3_env_from_bucket_vars()
+    bucket = os.environ.get("BUCKET_NAME") or os.environ["S3_BUCKET_NAME"]
     assets = load_assets(assets_path)
 
     total_new_rows = 0

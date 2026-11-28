@@ -218,3 +218,30 @@ def test_list_s3_symbols_called_once_per_exchange_not_per_symbol(tmp_path):
 
     # 3 symbols, all same exchange → only 1 S3 list call
     assert mock_list.call_count == 1
+
+
+# ── Bucket → S3 env var propagation ───────────────────────────────────────────
+
+def test_bucket_env_vars_propagate_to_s3_vars(assets_file, monkeypatch):
+    """BUCKET_* variables must populate S3_* variables expected by datastore-shared."""
+    for s3_var in ("S3_ENDPOINT_URL", "S3_BUCKET_NAME", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"):
+        monkeypatch.delenv(s3_var, raising=False)
+
+    monkeypatch.setenv("BUCKET_ENDPOINT", "https://t3.example.invalid")
+    monkeypatch.setenv("BUCKET_NAME", "live-bucket")
+    monkeypatch.setenv("BUCKET_ACCESS_KEY_ID", "test-ak")
+    monkeypatch.setenv("BUCKET_SECRET_ACCESS_KEY", "test-sk")
+
+    with (
+        patch("service.sync.list_s3_symbols", return_value=[]),
+        patch("service.sync.download_symbol", return_value=0),
+        patch("service.sync.count_parts_s3", return_value=1),
+        patch("service.sync.merge_symbol"),
+    ):
+        run_sync(assets_file)
+
+    import os
+    assert os.environ["S3_ENDPOINT_URL"] == "https://t3.example.invalid"
+    assert os.environ["S3_BUCKET_NAME"] == "live-bucket"
+    assert os.environ["S3_ACCESS_KEY_ID"] == "test-ak"
+    assert os.environ["S3_SECRET_ACCESS_KEY"] == "test-sk"

@@ -1,0 +1,20 @@
+import { defineRailway, github, project, service } from "railway/iac";
+// This repository manages only its own resources in the environment. Other
+// repositories export their own partial name.
+// See https://docs.railway.com/infrastructure-as-code#multi-repo-projects
+export const partial = "Price-Orace-LF-Cron";
+export default defineRailway(() => {
+  const PriceOraceLFCron = service("Price-Orace-LF-Cron", {
+    source: github("groai-fi/price-oracle-lf", { branch: "main", checkSuites: false }),
+    build: { builder: "DOCKERFILE" },
+    start: "python main.py",
+    replicas: { "asia-southeast1-eqsg3a": 1 },
+    deploy: { cronSchedule: "0 */8 * * *", restartPolicyType: "NEVER" },
+    networking: { privateNetworkEndpoint: "generous-prosperity" },
+  });
+
+  return project("Datastore.Shared", {
+    variables: { managed: false },
+    resources: [PriceOraceLFCron],
+  });
+});
