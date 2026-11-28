@@ -1,19 +1,25 @@
 .git
 .gitignore
+.dockerignore
+Dockerfile
 
-# Python caching
+# Python caching / build / testing / linting
 __pycache__/
-*.py[cod]
+*.py[codz]
 *$py.class
 *.so
+dist/
+build/
+*.egg-info/
 .pytest_cache/
+.ruff_cache/
 .coverage
+.coverage.*
 htmlcov/
 
 # Environments
 .env
 .env.*
-!.env.example
 venv/
 env/
 .venv/
@@ -23,8 +29,16 @@ env/
 .idea/
 .DS_Store
 *.swp
+.cursorignore
+.cursorindexingignore
 
-# Other
-TODOs/
+# Non-runtime repo files
+.github/
 .railway/
+TODOs/
+tests/
 node_modules/
+README.md
+CHANGELOG.md
+LICENSE
+.python-version

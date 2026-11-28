@@ -7,23 +7,27 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+*.swp
 .cursorignore
 .cursorindexingignore
 
 # Environments
 .env
+.env.*
+!.env.example
 .venv
 venv/
 env/
 
-# Package distributions / Testing
+# Package distributions / Testing / Linting
 dist/
 build/
 *.egg-info/
 .pytest_cache/
+.ruff_cache/
 .coverage
+.coverage.*
 htmlcov/
 
 # Project specifics
-.env.railway.production
 node_modules/
