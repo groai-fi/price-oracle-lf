@@ -16,6 +16,10 @@ RUN uv sync --locked --no-dev --no-cache
 # Ensure the virtual environment is used for all python commands
 ENV PATH="/app/.venv/bin:$PATH"
 
+# Version for cache busting and runtime visibility
+ARG VERSION_TAG=latest
+ENV VERSION_TAG=$VERSION_TAG
+
 # Copy the rest of the source code
 COPY . .
 
