@@ -33,7 +33,7 @@ def get_version() -> str:
         with open(pyproject_path, "rb") as f:
             data = tomllib.load(f)
             return data.get("project", {}).get("version", "unknown")
-    except Exception:
+    except (OSError, tomllib.TOMLDecodeError):
         return "unknown"
 
 
@@ -47,13 +47,14 @@ def main() -> None:
 
     try:
         result = run_sync()
-    except Exception as exc:
-        log.exception(f"price-oracle-lf: unexpected error — {exc}")
+    except Exception:
+        log.exception("price-oracle-lf: unexpected error")
         sys.exit(1)
 
     log.info(
         f"price-oracle-lf: sync complete — "
         f"success={result['success']} "
+        f"skipped={result.get('skipped', 0)} "
         f"failed={result['failed']} "
         f"new_rows={result['new_rows']}"
     )

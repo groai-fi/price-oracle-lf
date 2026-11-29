@@ -11,12 +11,16 @@ It utilizes the [`groai-fi-datastore-shared`](https://github.com/groai-fi/datast
 - **Extensible Registry**: Tokens are tracked via an `assets.json` configuration file, which maps exchanges, symbols, and start dates.
 
 ## Architecture & Flow
-Triggered natively by a Railway cron job (defaulting to every 8 hours). Currently `main.py` automates **Spot** sync via `assets.json`, while **USD-M Perpetual 1m klines** and **USD-M Funding Rates** are operated using the bundled CLI commands documented below.
-1. `service/assets.py` loads `assets.json`
-2. Connects to S3 to discover what symbols are currently tracked
-3. For existing symbols: incremental load based on max date
-4. For new symbols: initial seeding from the `start_date` specified in `assets.json`
-5. Optional Parquet parts compaction (if >50 fragments are detected)
+Triggered natively by two isolated Railway cron jobs (each defaulting to every 8 hours):
+- **`Price-Orace-LF-Cron` (`python main.py`)**: Automates **Binance Spot** 1m sync via `assets.json`:
+  1. `service/assets.py` loads `assets.json`
+  2. Connects to S3 to discover what symbols are currently tracked
+  3. Checks Binance `get_active_spot_symbols()` once per exchange and skips delisted/inactive symbols (preserving historical S3 data)
+  4. For existing active symbols: incremental load based on max date; for new symbols: initial seeding from `start_date`
+  5. Optional Parquet parts compaction (if >50 fragments are detected)
+- **`Price-Oracle-USDM-Cron` (`python main_usdm.py`)**: Automates **Binance USD-M Perpetual** incremental 1m klines and funding rate sync (`--dataset all`):
+  1. Propagates Railway `BUCKET_*` environment variables to `S3_*`
+  2. Delegates to `groai_fi_datastore_shared.Binance.cli.auto_update_usdm_s3` (auto-discovers seeded S3 symbols, skips delisted perpetuals, compacts >50 parts, and exits non-zero on failure)
 
 ## Local Development
 1. Create a `.env` file by copying the template:
@@ -56,8 +60,8 @@ export S3_SECRET_ACCESS_KEY="$BUCKET_SECRET_ACCESS_KEY"
 | Dataset | S3 Root Prefix | Default `--exchange` | Granularity / Contents | Automation |
 | :--- | :--- | :--- | :--- | :--- |
 | **Spot** | `prices_v3.parquet` | `Binance` | 1m Spot OHLCV candles (`open`, `high`, `low`, `close`, `volume`) | Railway cron (`main.py`) & CLI |
-| **USD-M Perpetual (1m)** | `usdm_perp_1m_v3.parquet` | `BinanceUSDM` | 1m USDT-margined perpetual futures extended klines (OHLCV + quote volume, trade count, taker-buy volumes) | CLI |
-| **USD-M Funding Rate** | `usdm_perp_funding_v3.parquet` | `BinanceUSDM` | Perpetual funding settlement history (`funding_rate`, `mark_price` at each UTC settlement interval, typically 8h) | CLI |
+| **USD-M Perpetual (1m)** | `usdm_perp_1m_v3.parquet` | `BinanceUSDM` | 1m USDT-margined perpetual futures extended klines (OHLCV + quote volume, trade count, taker-buy volumes) | Railway cron (`main_usdm.py`) & CLI |
+| **USD-M Funding Rate** | `usdm_perp_funding_v3.parquet` | `BinanceUSDM` | Perpetual funding settlement history (`funding_rate`, `mark_price` at each UTC settlement interval, typically 8h) | Railway cron (`main_usdm.py`) & CLI |
 
 ### 1. Spot (1m OHLCV)
 
@@ -155,7 +159,7 @@ These utilities work across **Spot**, **USD-M 1m klines**, and **USD-M Funding R
   ```
 
 ## Deployment & Releases (GHCR + Railway)
-`Price-Orace-LF-Cron` runs on Railway (`production`, `0 */8 * * *`) from the public container image `ghcr.io/groai-fi/price-oracle-lf:latest` managed via [`.railway/railway.ts`](.railway/railway.ts). Using GHCR avoids Railway's internal image registry expiry on long-idle cron jobs and requires no `RAILWAY_TOKEN` in GitHub Actions.
+Both `Price-Orace-LF-Cron` (`python main.py`) and `Price-Oracle-USDM-Cron` (`python main_usdm.py`) run on Railway (`production`, `0 */8 * * *`) from the same public container image `ghcr.io/groai-fi/price-oracle-lf:latest` managed via [`.railway/railway.ts`](.railway/railway.ts). Using GHCR avoids Railway's internal image registry expiry on long-idle cron jobs and requires no `RAILWAY_TOKEN` in GitHub Actions.
 
 - **Publish workflow**: [`.github/workflows/publish-ghcr.yml`](.github/workflows/publish-ghcr.yml) builds `linux/amd64`, bakes `VERSION_TAG` into the container `ENV`, and pushes both `:<version_tag>` and `:latest` to `ghcr.io/groai-fi/price-oracle-lf` using the built-in `GITHUB_TOKEN`.
 - **Release flow**:

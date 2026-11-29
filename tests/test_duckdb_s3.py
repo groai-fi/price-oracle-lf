@@ -8,29 +8,38 @@ These tests require live S3 credentials via `.env.railway.production` or similar
 and will be skipped if the necessary environment variables are not found.
 """
 import os
+
 import duckdb
 import pytest
-from dotenv import load_dotenv
+from dotenv import dotenv_values
 from groai_fi_datastore_shared.Binance.cli.s3_utils import configure_duckdb_s3
 
-# Attempt to load Railway config if running locally
-load_dotenv(".env.railway.production")
+# Inspect Railway config without mutating os.environ at import time so
+# offline runs (`pytest -m "not integration"`) remain cleanly isolated.
+_DOTENV_VALUES = dotenv_values(".env.railway.production")
 
-# Check if we have S3 credentials in the environment
-HAS_S3_CREDS = (
-    "BUCKET_ENDPOINT" in os.environ and 
-    "BUCKET_NAME" in os.environ and 
-    "BUCKET_ACCESS_KEY_ID" in os.environ
+
+def _get_cred(key: str) -> str:
+    return os.environ.get(key) or (_DOTENV_VALUES.get(key) or "")
+
+
+# Check if we have S3 credentials in the environment or .env.railway.production
+HAS_S3_CREDS = bool(
+    _get_cred("BUCKET_ENDPOINT")
+    and _get_cred("BUCKET_NAME")
+    and _get_cred("BUCKET_ACCESS_KEY_ID")
 )
 
+
+@pytest.mark.integration
 @pytest.mark.skipif(not HAS_S3_CREDS, reason="Requires Railway S3 bucket credentials")
-def test_duckdb_s3_resample_10m():
+def test_duckdb_s3_resample_10m(monkeypatch):
     """Verify DuckDB can connect, read parquet, and perform 10m resampling."""
     # 1. Map Railway's BUCKET_ vars to the S3_ vars expected by the library
-    os.environ["S3_ENDPOINT_URL"] = os.environ.get("BUCKET_ENDPOINT", "")
-    os.environ["S3_BUCKET_NAME"] = os.environ.get("BUCKET_NAME", "")
-    os.environ["S3_ACCESS_KEY_ID"] = os.environ.get("BUCKET_ACCESS_KEY_ID", "")
-    os.environ["S3_SECRET_ACCESS_KEY"] = os.environ.get("BUCKET_SECRET_ACCESS_KEY", "")
+    monkeypatch.setenv("S3_ENDPOINT_URL", _get_cred("BUCKET_ENDPOINT"))
+    monkeypatch.setenv("S3_BUCKET_NAME", _get_cred("BUCKET_NAME"))
+    monkeypatch.setenv("S3_ACCESS_KEY_ID", _get_cred("BUCKET_ACCESS_KEY_ID"))
+    monkeypatch.setenv("S3_SECRET_ACCESS_KEY", _get_cred("BUCKET_SECRET_ACCESS_KEY"))
 
     # 2. Initialize DuckDB and automatically configure HTTPFS + S3 keys
     con = duckdb.connect()

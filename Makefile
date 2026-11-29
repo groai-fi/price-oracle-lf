@@ -18,10 +18,10 @@ install-dev:  ## Install all dependencies including dev/test extras
 	uv sync --extra dev
 
 test:  ## Run offline pytest suite
-	uv run --extra dev pytest tests/ --ignore=tests/test_duckdb_s3.py -v --tb=short
+	uv run --extra dev pytest tests/ -m "not integration" -v --tb=short
 
 test-integration:  ## Run live DuckDB S3 integration test
-	uv run --extra dev pytest tests/test_duckdb_s3.py -v
+	uv run --extra dev pytest tests/ -m integration -v
 
 # ── Docker & Railway ─────────────────────────────────────────────────────────
 docker-build:  ## Build Docker image locally with VERSION_TAG from pyproject.toml
