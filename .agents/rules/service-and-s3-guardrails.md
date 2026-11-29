@@ -4,9 +4,11 @@ Operational safety and boundary invariants for the `price-oracle-lf` Railway cro
 
 ---
 
-## 1. Upstream Library vs. Service Boundary
+## 1. Upstream Library Boundary & Release Sync (`Datastore.shared`)
 - Keep `price-oracle-lf` as a thin cron orchestrator. Never monkey-patch Parquet v3 writers, DuckDB readers, or Binance downloaders locally — fix library behavior upstream in `../Datastore.shared` and upgrade `groai-fi-datastore-shared` in [`pyproject.toml`](../../pyproject.toml).
 - Never write Parquet v3 files via `DuckDB COPY`; always rely on `groai-fi-datastore-shared` Parquet v3 writers.
+- **Verify 3-way version parity before upgrading or releasing**: Compare `../Datastore.shared` `main` (`pyproject.toml`), PyPI latest (`https://pypi.org/pypi/groai-fi-datastore-shared/json`), and `price-oracle-lf/uv.lock` (`groai-fi-datastore-shared`).
+- **Release upstream first, then sync `price-oracle-lf`**: When `../Datastore.shared` `main` has unreleased fixes or features ahead of PyPI or `uv.lock`, surface the drift explicitly and coordinate cutting a `Datastore.shared` PyPI release first (never silently lock a stale PyPI release), then upgrade `pyproject.toml`, `uv.lock`, `CHANGELOG.md`, and `README.md` and publish a new GHCR tag via `.agents/skills/release-price-oracle-lf/SKILL.md` so Railway Spot & USD-M crons stay closely synced.
 
 ## 2. Dataset & S3 Root Isolation
 - Keep Spot ([`service/sync.py`](../../service/sync.py) → `PRICE_ROOT = "prices_v3.parquet"`) and USD-M Perpetual ([`service/usdm_sync.py`](../../service/usdm_sync.py) → `auto_update_usdm_s3` → `usdm_perp_1m_v3.parquet` & `usdm_perp_funding_v3.parquet`) isolated.

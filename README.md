@@ -2,7 +2,7 @@
 
 A periodic market data service that incrementally pulls **Binance Spot** 1-minute OHLCV candles from the Binance REST API and stores them in a Railway S3 BUCKET (`prices_v3.parquet`).
 
-It utilizes the [`groai-fi-datastore-shared`](https://github.com/groai-fi/datastore.shared) library (`>=0.3.1`) as the underlying data layer to efficiently manage Hive-partitioned Parquet files on S3. Alongside the automated Spot cron job, the bundled library provides S3 CLIs for **Spot**, **USD-M Perpetual 1m klines**, and **USD-M Perpetual Funding Rates**.
+It utilizes the [`groai-fi-datastore-shared`](https://github.com/groai-fi/datastore.shared) library (`>=0.3.2`) as the underlying data layer to efficiently manage Hive-partitioned Parquet files on S3. Alongside the automated Spot cron job, the bundled library provides S3 CLIs for **Spot**, **USD-M Perpetual 1m klines**, and **USD-M Perpetual Funding Rates**.
 
 ## Features
 - **S3-Native**: Never relies on local volume storage; data goes directly to S3.
@@ -45,7 +45,7 @@ Triggered natively by two isolated Railway cron jobs (each defaulting to every 8
 
 ## CLI Usage (Spot, USD-M Perpetual & Funding Rate)
 
-`groai-fi-datastore-shared>=0.3.1` installs S3 CLI entrypoints into the `uv` environment. Unlike `main.py` (which maps Railway's `BUCKET_*` variables and loads `.env` automatically), the standalone CLIs read `S3_*` variables (`S3_ENDPOINT_URL`, `S3_BUCKET_NAME`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`) plus `BINANCE_API_KEY` and `BINANCE_API_SECRET` directly from your shell:
+`groai-fi-datastore-shared>=0.3.2` installs S3 CLI entrypoints into the `uv` environment. Unlike `main.py` (which maps Railway's `BUCKET_*` variables and loads `.env` automatically), the standalone CLIs read `S3_*` variables (`S3_ENDPOINT_URL`, `S3_BUCKET_NAME`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`) plus `BINANCE_API_KEY` and `BINANCE_API_SECRET` directly from your shell:
 
 ```bash
 set -a && source .env && set +a
@@ -178,7 +178,7 @@ Both `Price-Orace-LF-Cron` (`python main.py`) and `Price-Oracle-USDM-Cron` (`pyt
 
 ## Data Usage Example (Python & DuckDB)
 
-With `groai-fi-datastore-shared>=0.3.1`, you can easily interact with the Parquet data directly from the S3 bucket using the built-in DuckDB integration. Railway provides `BUCKET_` environment variables which need to be mapped to the `S3_` variables expected by the library.
+With `groai-fi-datastore-shared>=0.3.2`, you can easily interact with the Parquet data directly from the S3 bucket using the built-in DuckDB integration. Railway provides `BUCKET_` environment variables which need to be mapped to the `S3_` variables expected by the library.
 
 Here is a Python example that connects directly to S3 and resamples the 1m OHLCV data to 10m intervals:
 

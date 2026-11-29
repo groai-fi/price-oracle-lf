@@ -1,10 +1,10 @@
 [project]
 name = "price-oracle-lf"
-version = "0.1.8"
+version = "0.1.9"
 description = "Periodic market data service — incremental Binance OHLCV pulls to S3"
 requires-python = ">=3.11"
 dependencies = [
-    "groai-fi-datastore-shared>=0.3.1",
+    "groai-fi-datastore-shared>=0.3.2",
     "python-dotenv>=1.0.0",
 ]
 
